@@ -1,0 +1,92 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=22mm,top=17mm,bottom=17mm]{geometry}
+\usepackage{amsmath,amsfonts,tikz}
+\usetikzlibrary{arrows.meta}
+\definecolor{pine}{HTML}{11645D}
+\definecolor{rust}{HTML}{B34319}
+\definecolor{ink}{HTML}{1E3040}
+\pagestyle{empty}
+\setlength{\parindent}{0pt}
+\newcommand{\layer}[1]{^{[#1]}}
+\newcommand{\W}[1]{\mathbf W\layer{#1}}
+\newcommand{\B}[1]{\mathbf b\layer{#1}}
+\newcommand{\wt}[2]{w_{#2}\layer{#1}}
+\newcommand{\bias}[2]{b_{#2}\layer{#1}}
+\newcommand{\heading}[1]{\par\medskip{\large\sffamily\bfseries\color{pine}#1}\par\smallskip}
+\begin{document}
+\color{ink}
+{\sffamily\bfseries\color{pine} Neural Net Notes \hfill CHAPTER 01}\par
+{\color{pine}\rule{\linewidth}{0.6pt}}\par\medskip
+{\huge How a Neural Network Works}\par\medskip
+A neural network learns to map inputs to predictions from examples.
+Each neuron in a hidden or output layer multiplies its inputs by \textbf{weights},
+adds the products and a \textbf{bias}, then applies an activation function.
+During training, the network adjusts the weights and biases to reduce prediction error.
+
+\begin{center}
+\begin{tikzpicture}[
+  neuron/.style={circle,draw=pine,fill=pine!7,minimum size=12mm,inner sep=0pt,thick},
+  edgeflow/.style={-{Stealth[length=2mm]},draw=pine!50},
+  labeltext/.style={font=\small\sffamily\bfseries,text=pine}]
+\foreach \x/\name in {0/Inputs,4/Hidden layer 1,8/Hidden layer 2,12/Output}
+  \node[labeltext] at (\x,2.58) {\name};
+\foreach \i/\y in {1/0.9,2/-0.9}
+  \node[neuron,fill=white] (X\i) at (0,\y) {$x_{\i}$};
+\foreach \i/\y in {1/1.65,2/0,3/-1.65}{
+  \node[neuron] (A\i) at (4,\y) {$a_{\i}\layer{1}$};
+  \node[neuron] (B\i) at (8,\y) {$a_{\i}\layer{2}$};
+}
+\node[neuron,fill=pine,text=white] (Y) at (12,0) {$\hat y$};
+\foreach \i in {1,2,3}{
+  \foreach \j in {1,2} {\draw[edgeflow] (X\j) -- (A\i);}
+  \foreach \j in {1,2,3} {\draw[edgeflow] (A\j) -- (B\i);}
+  \draw[edgeflow] (B\i) -- (Y);
+}
+\draw[edgeflow,draw=rust,very thick] (X1) -- (A2);
+\end{tikzpicture}
+
+{\small\sffamily Each arrow represents one weight. The highlighted arrow connects
+$x_1$ to neuron 2 in the first hidden layer.}
+\end{center}
+
+\heading{How to read a weight}
+In $\wt{\ell}{ij}$, the superscript $[\ell]$ identifies the receiving layer.
+Row $i$ selects the receiving neuron and column $j$ selects the sending neuron.
+The highlighted weight is therefore $\color{rust}\wt{1}{21}$. The receiving neuron computes
+\[
+ a_2\layer{1}=\sigma\layer{1}\!\left(
+ \textcolor{rust}{\wt{1}{21}x_1}+\wt{1}{22}x_2+\bias{1}{2}\right).
+\]
+Here $\sigma\layer{1}$ is the activation function for the first hidden layer.
+
+\heading{Weights, biases and activations}
+For a single example, the input is $\mathbf a\layer{0}=(x_1,x_2)^\mathsf{T}\in\mathbb R^{2\times1}$.
+Each receiving neuron contributes one row to the weight matrix, one bias and one activation.
+\renewcommand{\arraystretch}{1.4}
+\begin{align*}
+\W{1}&=\begin{bmatrix}
+\wt{1}{11}&\wt{1}{12}\\
+\textcolor{rust}{\wt{1}{21}}&\wt{1}{22}\\
+\wt{1}{31}&\wt{1}{32}
+\end{bmatrix}
+&\B{1}&=\begin{bmatrix}\bias{1}{1}\\\bias{1}{2}\\\bias{1}{3}\end{bmatrix}
+&&\color{pine}\begin{aligned}\W{1}&\in\mathbb{R}^{3\times 2}\\\B{1}&\in\mathbb{R}^{3\times 1}\\\mathbf a\layer{1}&\in\mathbb{R}^{3\times 1}\end{aligned}\\[6pt]
+\W{2}&=\begin{bmatrix}
+\wt{2}{11}&\wt{2}{12}&\wt{2}{13}\\
+\wt{2}{21}&\wt{2}{22}&\wt{2}{23}\\
+\wt{2}{31}&\wt{2}{32}&\wt{2}{33}
+\end{bmatrix}
+&\B{2}&=\begin{bmatrix}\bias{2}{1}\\\bias{2}{2}\\\bias{2}{3}\end{bmatrix}
+&&\color{pine}\begin{aligned}\W{2}&\in\mathbb{R}^{3\times 3}\\\B{2}&\in\mathbb{R}^{3\times 1}\\\mathbf a\layer{2}&\in\mathbb{R}^{3\times 1}\end{aligned}\\[6pt]
+\W{3}&=\begin{bmatrix}\wt{3}{11}&\wt{3}{12}&\wt{3}{13}\end{bmatrix}
+&\B{3}&=\begin{bmatrix}\bias{3}{1}\end{bmatrix}
+&&\color{pine}\begin{aligned}\W{3}&\in\mathbb{R}^{1\times 3}\\\B{3}&\in\mathbb{R}^{1\times 1}\\\mathbf a\layer{3}&\in\mathbb{R}^{1\times 1}\end{aligned}
+\end{align*}
+The network applies the same rule three times to produce its prediction,
+\[
+\mathbf a\layer{\ell}=\sigma\layer{\ell}\!\left(\W{\ell}\mathbf a\layer{\ell-1}+\B{\ell}\right),
+\qquad \ell=1,2,3,\qquad \hat y=a_1\layer{3}.
+\]
+{\color{pine}\rule{\linewidth}{0.6pt}}\par
+{\sffamily\bfseries 2--3--3--1 network \hfill 18 weights + 7 biases = 25 trainable parameters}
+\end{document}

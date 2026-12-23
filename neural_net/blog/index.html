@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+
+<html lang="en-GB"><meta charset="utf-8"/><meta content="width=device-width, initial-scale=1" name="viewport"/>
+<title>How a neural network works | Neural Net Notes</title>
+<link href="calina.css" rel="stylesheet"/>
+<link href="notes.css" rel="stylesheet"/>
+
+<body>
+<a class="skip-link" href="#content">Skip to content</a>
+<header class="site-header"><div class="shell header-inner">
+<a class="brand" href="https://calinalabs.com/"><img src="logo.png" width="150" height="40" alt="Calina Labs"></a>
+<nav class="site-nav" aria-label="Main navigation">
+<a class="nav-link" href="https://calinalabs.com/services/">Services</a>
+<a class="nav-link" href="https://calinalabs.com/use-cases/">Use cases</a>
+<a class="nav-link" href="https://calinalabs.com/blog/">Blog</a>
+<a class="button button-small" href="neural-net-notes.pdf">Chapter PDF ↓</a>
+</nav></div></header>
+<main id="content" tabindex="-1" class="shell inner-page">
+<nav class="crumbs" aria-label="Breadcrumb"><ol>
+<li><a href="https://calinalabs.com/">Home</a></li>
+<li><a href="https://calinalabs.com/blog/">Blog</a></li>
+<li aria-current="page">Neural Net Notes</li>
+</ol></nav>
+<article><header class="article-heading">
+<p class="eyebrow">Neural Net Notes · Chapter 01</p>
+<h1>How a Neural Network Works</h1>
+<p class="lead">Follow one connection through a 2–3–3–1 network, from an arrow in the diagram to an entry in a weight matrix and a line of NumPy.</p>
+</header>
+<div class="article-layout">
+<aside class="article-aside"><nav class="article-toc" aria-label="In this article">
+<h2>In this guide</h2>
+<ol>
+<li><a href="#network">The network</a></li>
+<li><a href="#weight">How to read a weight</a></li>
+<li><a href="#matrices">Matrices and dimensions</a></li>
+<li><a href="#numpy">Building the matrices</a></li>
+<li><a href="#forward">The forward pass</a></li>
+<li><a href="#trace">Following one value</a></li>
+</ol></nav></aside>
+<div class="article-body"><section id="network"><p>A neural network learns a mapping from inputs to predictions. During training, it adjusts weights and biases to reduce prediction error. Here we’ll hold those parameters fixed and follow one input through the network. That calculation is called a <b>forward pass</b>.</p>
+<figure><img alt="Two inputs connect to two hidden layers of three neurons each and one output. The highlighted weight runs from input one to hidden neuron two." src="network.svg"/><figcaption>Each arrow carries one weight. Follow the orange arrow from x₁ to the second neuron in the first hidden layer.</figcaption></figure>
+<p>Read the diagram from left to right. The numbers <b>2–3–3–1</b> count the neurons in each layer. The input layer holds two values. Each of the next three layers performs a calculation.</p></section>
+<section id="weight"><h2>How to read a weight</h2><p>Which end of the arrow comes first in <i>w</i><span class="indices"><sup>[ℓ]</sup><sub>ij</sub></span>? Start where the arrow lands. The superscript [ℓ] identifies the receiving layer, row <i>i</i> identifies the receiving neuron and column <i>j</i> identifies the source.</p>
+<p>Our arrow lands at neuron 2 and starts at input 1. Its weight is <strong class="hot"><i>w</i><span class="indices"><sup>[1]</sup><sub>21</sub></span></strong>. The neuron multiplies each input by its own weight, adds a bias and applies an activation function.</p>
+<div class="eq"><i>a</i><span class="indices"><sup>[1]</sup><sub>2</sub></span> = σ<sup>[1]</sup>( <strong class="hot"><i>w</i><span class="indices"><sup>[1]</sup><sub>21</sub></span></strong> x₁ + <i>w</i><span class="indices"><sup>[1]</sup><sub>22</sub></span> x₂ + <i>b</i><span class="indices"><sup>[1]</sup><sub>2</sub></span> )</div>
+<p>Suppose both inputs are 1, the weights are 0.8 and −0.3, and the bias is zero. The sum is 0.5. With a sigmoid activation, the neuron sends approximately <b>0.622</b> to every neuron in the next layer. Each outgoing arrow gives that same value a different weight.</p></section>
+<section id="matrices"><h2>Weights, biases and activations</h2><p>Stack the three neurons’ weights into a matrix. Read across the second row of <i>W</i><sup>[1]</sup> and you’ll find the two weights from our equation. The matching bias sits in row two of <i>b</i><sup>[1]</sup>.</p>
+<p>For one example, <i>a</i><sup>[0]</sup> = (x₁, x₂)ᵀ is a column vector. A layer with n<sub>ℓ</sub> neurons needs one row per neuron and one column per incoming value. This determines every shape in the network.</p><div class="params"><div class="eq"><i>W</i><sup>[1]</sup> = <span class="mat"><span><i>w</i><span class="indices"><sup>[1]</sup><sub>11</sub></span>　<i>w</i><span class="indices"><sup>[1]</sup><sub>12</sub></span></span><span><strong class="hot"><i>w</i><span class="indices"><sup>[1]</sup><sub>21</sub></span></strong>　<i>w</i><span class="indices"><sup>[1]</sup><sub>22</sub></span></span><span><i>w</i><span class="indices"><sup>[1]</sup><sub>31</sub></span>　<i>w</i><span class="indices"><sup>[1]</sup><sub>32</sub></span></span></span></div><div class="eq"><i>b</i><sup>[1]</sup> = <span class="mat"><span><i>b</i><span class="indices"><sup>[1]</sup><sub>1</sub></span></span><span><i>b</i><span class="indices"><sup>[1]</sup><sub>2</sub></span></span><span><i>b</i><span class="indices"><sup>[1]</sup><sub>3</sub></span></span></span></div><div class="dims"><div><i>W</i><sup>[1]</sup> ∈ ℝ<sup>3×2</sup></div><div><i>b</i><sup>[1]</sup> ∈ ℝ<sup>3×1</sup></div><div><i>a</i><sup>[1]</sup> ∈ ℝ<sup>3×1</sup></div></div></div><div class="params"><div class="eq"><i>W</i><sup>[2]</sup> = <span class="mat"><span><i>w</i><span class="indices"><sup>[2]</sup><sub>11</sub></span>　<i>w</i><span class="indices"><sup>[2]</sup><sub>12</sub></span>　<i>w</i><span class="indices"><sup>[2]</sup><sub>13</sub></span></span><span><i>w</i><span class="indices"><sup>[2]</sup><sub>21</sub></span>　<i>w</i><span class="indices"><sup>[2]</sup><sub>22</sub></span>　<i>w</i><span class="indices"><sup>[2]</sup><sub>23</sub></span></span><span><i>w</i><span class="indices"><sup>[2]</sup><sub>31</sub></span>　<i>w</i><span class="indices"><sup>[2]</sup><sub>32</sub></span>　<i>w</i><span class="indices"><sup>[2]</sup><sub>33</sub></span></span></span></div><div class="eq"><i>b</i><sup>[2]</sup> = <span class="mat"><span><i>b</i><span class="indices"><sup>[2]</sup><sub>1</sub></span></span><span><i>b</i><span class="indices"><sup>[2]</sup><sub>2</sub></span></span><span><i>b</i><span class="indices"><sup>[2]</sup><sub>3</sub></span></span></span></div><div class="dims"><div><i>W</i><sup>[2]</sup> ∈ ℝ<sup>3×3</sup></div><div><i>b</i><sup>[2]</sup> ∈ ℝ<sup>3×1</sup></div><div><i>a</i><sup>[2]</sup> ∈ ℝ<sup>3×1</sup></div></div></div><div class="params"><div class="eq"><i>W</i><sup>[3]</sup> = <span class="mat"><span><i>w</i><span class="indices"><sup>[3]</sup><sub>11</sub></span>　<i>w</i><span class="indices"><sup>[3]</sup><sub>12</sub></span>　<i>w</i><span class="indices"><sup>[3]</sup><sub>13</sub></span></span></span></div><div class="eq"><i>b</i><sup>[3]</sup> = <span class="mat"><span><i>b</i><span class="indices"><sup>[3]</sup><sub>1</sub></span></span></span></div><div class="dims"><div><i>W</i><sup>[3]</sup> ∈ ℝ<sup>1×3</sup></div><div><i>b</i><sup>[3]</sup> ∈ ℝ<sup>1×1</sup></div><div><i>a</i><sup>[3]</sup> ∈ ℝ<sup>1×1</sup></div></div></div>
+
+
+<p>The first multiplication turns a 2 × 1 input into a 3 × 1 column. The second preserves that shape. The last reduces three values to one. Across the three layers we have 18 weights and 7 biases, giving <b>25 trainable parameters</b>.</p>
+<div class="eq"><i>z</i><sup>[ℓ]</sup> = <i>W</i><sup>[ℓ]</sup> <i>a</i><sup>[ℓ−1]</sup> + <i>b</i><sup>[ℓ]</sup>　　 <i>a</i><sup>[ℓ]</sup> = σ<sup>[ℓ]</sup>(<i>z</i><sup>[ℓ]</sup>)</div>
+<p>Apply these equations for ℓ = 1, 2 and 3. The only entry in the final column is our prediction, ŷ = <i>a</i><span class="indices"><sup>[3]</sup><sub>1</sub></span>.</p></section>
+<div class="rule">2–3–3–1 network <span>18 weights + 7 biases = 25 trainable parameters</span></div><h2 class="part">The implementation in Python</h2><section id="numpy"><h2>Building the matrices in NumPy</h2><p>The list <code>[2, 3, 3, 1]</code> gives us both dimensions of every weight matrix. For layer ℓ, read the current size for the rows and the previous size for the columns.</p>
+<div class="eq"><i>W</i><sup>[ℓ]</sup> ∈ ℝ<sup>nℓ × nℓ₋₁</sup>　　 <i>b</i><sup>[ℓ]</sup> ∈ ℝ<sup>nℓ × 1</sup></div>
+<figure class="snippet"><figcaption><b>Python</b> Parameter initialisation<button type="button">Copy</button></figcaption><pre><code><span class="k">for</span> <span class="n">layer</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">layers</span><span class="p">):</span>
+    <span class="n">n_in</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">sizes</span><span class="p">[</span><span class="n">layer</span> <span class="o">-</span> <span class="mi">1</span><span class="p">]</span>
+    <span class="n">n_out</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">sizes</span><span class="p">[</span><span class="n">layer</span><span class="p">]</span>
+    <span class="bp">self</span><span class="o">.</span><span class="n">weights</span><span class="p">[</span><span class="n">layer</span><span class="p">]</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">random</span><span class="o">.</span><span class="n">randn</span><span class="p">(</span><span class="n">n_out</span><span class="p">,</span> <span class="n">n_in</span><span class="p">)</span>
+    <span class="bp">self</span><span class="o">.</span><span class="n">biases</span><span class="p">[</span><span class="n">layer</span><span class="p">]</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">zeros</span><span class="p">((</span><span class="n">n_out</span><span class="p">,</span> <span class="mi">1</span><span class="p">))</span>
+</code></pre></figure>
+<p>We draw each weight from a standard normal distribution and initialise every bias to zero. The dictionaries use the layer numbers from the diagram. Inside each matrix, NumPy counts rows and columns from zero. That puts the orange weight at <code>self.weights[1][1, 0]</code>.</p></section>
+<section id="forward"><h2>The forward pass</h2><p>We’ll use the same sigmoid in all three layers. It maps each weighted sum to a value between zero and one while preserving the shape of the column.</p>
+<div class="eq">σ(z) = 1 / (1 + e<sup>−z</sup>)</div>
+<figure class="snippet"><figcaption><b>Python</b> Sigmoid activation<button type="button">Copy</button></figcaption><pre><code><span class="k">def</span> <span class="nf">sigmoid</span><span class="p">(</span><span class="n">z</span><span class="p">):</span>
+    <span class="n">z</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">z</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="nb">float</span><span class="p">)</span>
+    <span class="k">return</span> <span class="mf">1.0</span><span class="o">/</span><span class="p">(</span><span class="mf">1.0</span> <span class="o">+</span> <span class="n">np</span><span class="o">.</span><span class="n">exp</span><span class="p">(</span><span class="o">-</span><span class="n">z</span><span class="p">))</span>
+</code></pre></figure>
+<p>Start with <i>a</i><sup>[0]</sup> = <i>x</i>. We keep the weighted sums in <code>Z</code> and the activations in <code>A</code>. The two equations above become two assignments inside the loop.</p>
+<figure class="snippet"><figcaption><b>Python</b> Forward propagation<button type="button">Copy</button></figcaption><pre><code><span class="n">A</span> <span class="o">=</span> <span class="p">{</span><span class="mi">0</span><span class="p">:</span> <span class="nb">input</span><span class="p">}</span>
+<span class="n">Z</span> <span class="o">=</span> <span class="p">{}</span>
+<span class="k">for</span> <span class="n">layer</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">layers</span><span class="p">):</span>
+    <span class="n">Z</span><span class="p">[</span><span class="n">layer</span><span class="p">]</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">weights</span><span class="p">[</span><span class="n">layer</span><span class="p">]</span> <span class="o">@</span> <span class="n">A</span><span class="p">[</span><span class="n">layer</span> <span class="o">-</span> <span class="mi">1</span><span class="p">]</span> <span class="o">+</span> <span class="bp">self</span><span class="o">.</span><span class="n">biases</span><span class="p">[</span><span class="n">layer</span><span class="p">]</span>
+    <span class="n">A</span><span class="p">[</span><span class="n">layer</span><span class="p">]</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">activation</span><span class="p">(</span><span class="n">Z</span><span class="p">[</span><span class="n">layer</span><span class="p">])</span>
+</code></pre></figure>
+<p>The <code>@</code> operator performs matrix multiplication. At layer 1, its second row computes the two products from our example and adds them together. Adding the bias completes the sum. The next line applies sigmoid to all three rows at once.</p></section>
+<section id="trace"><h2>Following one value</h2><p>Pass the input as a column so its shape is (2, 1). With <code>verbose=True</code>, the method prints the weighted sums and activations at every layer.</p>
+<figure class="snippet"><figcaption><b>Python</b> Inspecting the first layer<button type="button">Copy</button></figcaption><pre><code><span class="n">nn</span> <span class="o">=</span> <span class="n">NeuralNetwork</span><span class="p">([</span><span class="mi">2</span><span class="p">,</span> <span class="mi">3</span><span class="p">,</span> <span class="mi">3</span><span class="p">,</span> <span class="mi">1</span><span class="p">],</span> <span class="n">activation</span><span class="o">=</span><span class="n">sigmoid</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">nn</span><span class="p">)</span>
+<span class="n">x</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([[</span><span class="mi">1</span><span class="p">],</span> <span class="p">[</span><span class="mi">1</span><span class="p">]])</span>
+<span class="n">prediction</span> <span class="o">=</span> <span class="n">nn</span><span class="o">.</span><span class="n">feed_forward</span><span class="p">(</span><span class="n">x</span><span class="p">,</span> <span class="n">verbose</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+<span class="n">w</span> <span class="o">=</span> <span class="n">nn</span><span class="o">.</span><span class="n">get_weights</span><span class="p">(</span><span class="mi">1</span><span class="p">)</span>
+<span class="n">b</span> <span class="o">=</span> <span class="n">nn</span><span class="o">.</span><span class="n">get_biases</span><span class="p">(</span><span class="mi">1</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">w</span><span class="p">[</span><span class="mi">1</span><span class="p">,</span> <span class="mi">0</span><span class="p">],</span> <span class="n">b</span><span class="p">[</span><span class="mi">1</span><span class="p">,</span> <span class="mi">0</span><span class="p">])</span>
+</code></pre></figure>
+<p>Look at the second entry of the first printed <code>z</code>. Since both inputs are 1, you can reconstruct it with <code>w[1, 0] + w[1, 1] + b[1, 0]</code>. Your values will vary with the random weights.</p>
+<p>Now imagine increasing just the orange weight by 0.1. The second weighted sum rises by exactly 0.1. The other two sums in that layer stay fixed. In the next layer, all three neurons receive the changed activation. That’s how a single weight can influence the final prediction.</p>
+<details><summary>Complete Python implementation</summary><figure class="snippet"><figcaption><b>Python</b> NeuralNetwork · full example<button type="button">Copy</button></figcaption><pre><code><span class="kn">import</span> <span class="nn">numpy</span> <span class="k">as</span> <span class="nn">np</span>
+<span class="kn">from</span> <span class="nn">typing</span> <span class="kn">import</span> <span class="n">List</span><span class="p">,</span> <span class="n">Callable</span>
+
+
+<span class="k">def</span> <span class="nf">sigmoid</span><span class="p">(</span><span class="n">z</span><span class="p">):</span>
+    <span class="n">z</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">z</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="nb">float</span><span class="p">)</span>
+    <span class="k">return</span> <span class="mf">1.0</span><span class="o">/</span><span class="p">(</span><span class="mf">1.0</span> <span class="o">+</span> <span class="n">np</span><span class="o">.</span><span class="n">exp</span><span class="p">(</span><span class="o">-</span><span class="n">z</span><span class="p">))</span>
+
+<span class="k">def</span> <span class="nf">shape_to_str</span><span class="p">(</span><span class="n">x</span><span class="p">):</span>
+    <span class="k">return</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">x</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="si">}</span><span class="s2">x</span><span class="si">{</span><span class="n">x</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span><span class="si">}</span><span class="s2">"</span>
+
+<span class="k">class</span> <span class="nc">NeuralNetwork</span><span class="p">:</span>
+
+    <span class="k">def</span> <span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">sizes</span><span class="p">:</span> <span class="n">List</span><span class="p">[</span><span class="nb">int</span><span class="p">],</span> <span class="n">activation</span><span class="p">:</span> <span class="n">Callable</span><span class="p">):</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">layers</span> <span class="o">=</span> <span class="nb">len</span><span class="p">(</span><span class="n">sizes</span><span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">activation</span> <span class="o">=</span> <span class="n">activation</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">hidden_layers</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">layers</span> <span class="o">-</span> <span class="mi">2</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">sizes</span> <span class="o">=</span> <span class="n">sizes</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">initialize</span><span class="p">()</span>
+
+    <span class="k">def</span> <span class="nf">initialize</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">"""Index parameters by destination layer, starting at 1."""</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">weights</span> <span class="o">=</span> <span class="p">{}</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">biases</span> <span class="o">=</span> <span class="p">{}</span>
+        <span class="k">for</span> <span class="n">layer</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">layers</span><span class="p">):</span>
+            <span class="n">n_in</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">sizes</span><span class="p">[</span><span class="n">layer</span> <span class="o">-</span> <span class="mi">1</span><span class="p">]</span>
+            <span class="n">n_out</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">sizes</span><span class="p">[</span><span class="n">layer</span><span class="p">]</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">weights</span><span class="p">[</span><span class="n">layer</span><span class="p">]</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">random</span><span class="o">.</span><span class="n">randn</span><span class="p">(</span><span class="n">n_out</span><span class="p">,</span> <span class="n">n_in</span><span class="p">)</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">biases</span><span class="p">[</span><span class="n">layer</span><span class="p">]</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">zeros</span><span class="p">((</span><span class="n">n_out</span><span class="p">,</span> <span class="mi">1</span><span class="p">))</span>
+
+    <span class="k">def</span> <span class="fm">__str__</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+        <span class="n">lines</span> <span class="o">=</span> <span class="p">[</span><span class="s2">" -&gt; "</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="nb">map</span><span class="p">(</span><span class="nb">str</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">sizes</span><span class="p">)),</span> <span class="sa">f</span><span class="s2">"Input: a[0] (</span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">sizes</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="si">}</span><span class="s2">, 1)"</span><span class="p">]</span>
+        <span class="k">for</span> <span class="n">layer</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">layers</span><span class="p">):</span>
+            <span class="n">lines</span><span class="o">.</span><span class="n">append</span><span class="p">(</span>
+                <span class="sa">f</span><span class="s2">"Layer </span><span class="si">{</span><span class="n">layer</span><span class="si">}</span><span class="s2">: W[</span><span class="si">{</span><span class="n">layer</span><span class="si">}</span><span class="s2">] </span><span class="si">{</span><span class="n">shape_to_str</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">weights</span><span class="p">[</span><span class="n">layer</span><span class="p">]</span><span class="o">.</span><span class="n">shape</span><span class="p">)</span><span class="si">}</span><span class="s2">, "</span>
+                <span class="sa">f</span><span class="s2">"b[</span><span class="si">{</span><span class="n">layer</span><span class="si">}</span><span class="s2">] </span><span class="si">{</span><span class="n">shape_to_str</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">biases</span><span class="p">[</span><span class="n">layer</span><span class="p">]</span><span class="o">.</span><span class="n">shape</span><span class="p">)</span><span class="si">}</span><span class="s2">, "</span>
+                <span class="sa">f</span><span class="s2">"a[</span><span class="si">{</span><span class="n">layer</span><span class="si">}</span><span class="s2">] </span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">sizes</span><span class="p">[</span><span class="n">layer</span><span class="p">]</span><span class="si">}</span><span class="s2">x1"</span>
+            <span class="p">)</span>
+        <span class="k">return</span> <span class="s2">"</span><span class="se">\n</span><span class="s2">"</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">lines</span><span class="p">)</span>
+
+    <span class="k">def</span> <span class="nf">get_weights</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">level</span><span class="p">):</span>
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">weights</span><span class="p">[</span><span class="n">level</span><span class="p">]</span>
+
+    <span class="k">def</span> <span class="nf">get_biases</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">level</span><span class="p">):</span>
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">biases</span><span class="p">[</span><span class="n">level</span><span class="p">]</span>
+
+    <span class="k">def</span> <span class="nf">feed_forward</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="nb">input</span><span class="p">,</span> <span class="n">verbose</span><span class="o">=</span><span class="kc">False</span><span class="p">):</span>
+        <span class="k">if</span> <span class="nb">input</span><span class="o">.</span><span class="n">shape</span> <span class="o">!=</span> <span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">sizes</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span> <span class="mi">1</span><span class="p">):</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Invalid Input </span><span class="si">{</span><span class="nb">input</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+
+        <span class="n">A</span> <span class="o">=</span> <span class="p">{</span><span class="mi">0</span><span class="p">:</span><span class="nb">input</span><span class="p">}</span>
+        <span class="n">Z</span> <span class="o">=</span> <span class="p">{}</span>
+        <span class="k">for</span> <span class="n">layer</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">layers</span><span class="p">):</span>
+
+            <span class="n">Z</span><span class="p">[</span><span class="n">layer</span><span class="p">]</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">weights</span><span class="p">[</span><span class="n">layer</span><span class="p">]</span> <span class="o">@</span> <span class="n">A</span><span class="p">[</span><span class="n">layer</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span> <span class="o">+</span> <span class="bp">self</span><span class="o">.</span><span class="n">biases</span><span class="p">[</span><span class="n">layer</span><span class="p">]</span>
+            <span class="n">A</span><span class="p">[</span><span class="n">layer</span><span class="p">]</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">activation</span><span class="p">(</span><span class="n">Z</span><span class="p">[</span><span class="n">layer</span><span class="p">])</span>
+
+            <span class="k">if</span> <span class="n">A</span><span class="p">[</span><span class="n">layer</span><span class="p">]</span><span class="o">.</span><span class="n">shape</span> <span class="o">!=</span> <span class="n">Z</span><span class="p">[</span><span class="n">layer</span><span class="p">]</span><span class="o">.</span><span class="n">shape</span><span class="p">:</span>
+                <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"The activation must preserve the column shape."</span><span class="p">)</span>
+
+            <span class="k">if</span> <span class="n">verbose</span><span class="p">:</span>
+                <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Layer </span><span class="si">{</span><span class="n">layer</span><span class="si">}</span><span class="se">\n</span><span class="s2">z =</span><span class="se">\n</span><span class="si">{</span><span class="n">Z</span><span class="p">[</span><span class="n">layer</span><span class="p">]</span><span class="si">}</span><span class="se">\n</span><span class="s2">a =</span><span class="se">\n</span><span class="si">{</span><span class="n">A</span><span class="p">[</span><span class="n">layer</span><span class="p">]</span><span class="si">}</span><span class="se">\n</span><span class="s2">"</span><span class="p">)</span>
+
+        <span class="k">return</span> <span class="n">A</span><span class="p">[</span><span class="bp">self</span><span class="o">.</span><span class="n">layers</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span>
+
+<span class="n">nn</span> <span class="o">=</span> <span class="n">NeuralNetwork</span><span class="p">([</span><span class="mi">2</span><span class="p">,</span> <span class="mi">3</span><span class="p">,</span> <span class="mi">3</span><span class="p">,</span> <span class="mi">1</span><span class="p">],</span> <span class="n">activation</span><span class="o">=</span><span class="n">sigmoid</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">nn</span><span class="p">)</span>
+<span class="n">x</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([[</span><span class="mi">1</span><span class="p">],</span> <span class="p">[</span><span class="mi">1</span><span class="p">]])</span>
+<span class="n">prediction</span> <span class="o">=</span> <span class="n">nn</span><span class="o">.</span><span class="n">feed_forward</span><span class="p">(</span><span class="n">x</span><span class="p">,</span> <span class="n">verbose</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+<span class="n">w</span> <span class="o">=</span> <span class="n">nn</span><span class="o">.</span><span class="n">get_weights</span><span class="p">(</span><span class="mi">1</span><span class="p">)</span>
+<span class="n">b</span> <span class="o">=</span> <span class="n">nn</span><span class="o">.</span><span class="n">get_biases</span><span class="p">(</span><span class="mi">1</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">w</span><span class="p">[</span><span class="mi">1</span><span class="p">,</span> <span class="mi">0</span><span class="p">],</span> <span class="n">b</span><span class="p">[</span><span class="mi">1</span><span class="p">,</span> <span class="mi">0</span><span class="p">])</span>
+</code></pre></figure></details>
+<p><a href="neural-net-notes.pdf">One-page notes (PDF)</a> · <a href="neural-net-notes.tex">LaTeX source</a></p></section>
+</div></div></article></main><script src="copy.js"></script></body></html>
