@@ -1,0 +1,6 @@
+# Build output and tool caches
+/build/
+/.cache/
+
+# Uncompressed MNIST (the .gz is tracked)
+/neural_net/data/mnist.pkl
