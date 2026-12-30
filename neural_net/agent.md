@@ -1,10 +1,10 @@
 # Neural Net Notes — project handoff
 
-Updated 30 December 2026 against local commit `0cc66d3` in `learning_ai/neural_net`.
+Updated 30 December 2026 against the working tree based on `5b8bcb3` in `learning_ai/neural_net`.
 
 ## Resume on another computer
 
-Copy this directory, including `data/`, `blog/` and this file, or sync it through Git. At handoff, local `main` was one commit ahead of the local tracking reference `origin/main`, and this file was newly created. A fresh clone may lack both. Check `git status -sb` and `git log -1 --oneline` before continuing. Recreate the Python environment locally.
+Copy this directory, including `data/`, `blog/` and this file, or sync it through Git. The local script currently sets 1,000 epochs. Check that this change and the updated notes have been synced. Check `git status -sb` and `git log -1 --oneline` before continuing. Recreate the Python environment locally.
 
 Start the next conversation with this prompt:
 
@@ -31,7 +31,7 @@ The viewer needs a graphical session. Use left/right to page, r for a random pag
 Run `python -u simple_neural_net.py` only when ready for the full sequence:
 
 1. A verbose 2–3–3–1 prediction, then 100,000 full-batch XOR epochs on ten examples with repeats. The full-batch branch currently prints no epoch costs, so this can look idle.
-2. A fresh 784–30–10 sigmoid network trained on MNIST for **100 epochs**, learning rate 0.1, batch size 100. It prints the cost every epoch starting at epoch 0.
+2. A fresh 784–30–10 sigmoid network trained on MNIST for **1,000 epochs**, learning rate 0.1, batch size 100. It prints the cost every epoch starting at epoch 0.
 3. Evaluation on 10,000 test images. The script prints accuracy and macro precision. It does not save model parameters. Restarting trains from scratch.
 
 ## Data and modules
@@ -64,7 +64,9 @@ There are 18 weights and 7 biases. The highlighted connection from input 1 to hi
 
 ## Measurements and next experiment
 
-Earlier isolated runs used seed 42 immediately before creating the MNIST network, learning rate 0.1 and one epoch. Full-batch accuracy was 11.63% (1,163/10,000) and macro precision was 5.81%. Mini-batch size 100 reached 18.85% accuracy (1,885/10,000). A timed mini-batch epoch took 5.71 seconds on the original machine. These are reference runs, not results for the current 100-epoch script. No final 100-epoch score was recorded here.
+Earlier isolated runs used seed 42 immediately before creating the MNIST network, learning rate 0.1 and one epoch. Full-batch accuracy was 11.63% (1,163/10,000) and macro precision was 5.81%. Mini-batch size 100 reached 18.85% accuracy (1,885/10,000). A timed mini-batch epoch took 5.71 seconds on the original machine. These are one-epoch reference runs.
+
+The user later reported approximately **80% test accuracy and 72% macro precision** on MNIST. The epoch count and seed for this result are unconfirmed. The current 1,000-epoch setting alone does not establish which run produced it. Inspect the confusion matrix and per-digit prediction counts to understand the gap.
 
 The likely next step is vectorisation. Keep one example per column, so a batch of m inputs has shape (784, m). Allow multiple columns in the forward pass, broadcast biases and keep each delta column separate. Compute summed gradients as `delta @ A_prev.T` and `delta.sum(axis=1, keepdims=True)`. Divide by m exactly once when updating. Compare against the existing loop using identical initial weights and the same examples, including a short last batch. Check both weights and biases with `np.testing.assert_allclose` before timing. Keep the single-example path usable for prediction.
 
