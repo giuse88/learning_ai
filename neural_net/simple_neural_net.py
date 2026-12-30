@@ -215,7 +215,7 @@ data = load_data()
 train, validation, test = data["train"], data["valid"], data["test"]
 
 net = NeuralNetwork([784, 30, 10], activation=sigmoid)
-net.fit(train, epochs=1000, training_rate=1.0, batch_size=100)
+net.fit(train, epochs=300, training_rate=1.0, batch_size=100)
 
 images, labels = test
 predictions = np.array([net.predict(image[:, None]).argmax() for image in images])
