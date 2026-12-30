@@ -7,28 +7,28 @@ Keys:  left/right  previous/next page     r    random page
        t           switch train/valid/test     q    quit
 """
 import argparse
-import os
 import gzip
 import pickle
 from pathlib import Path
 
-import matplotlib.pyplot as plt
 import numpy as np
 
-HOME = os.path.expanduser("~")
-DATA_FILE =  os.path.join(HOME, "workspace/learning_ai/neural_net/data/mnist.pkl.gz")
+DATA_FILE = Path(__file__).resolve().parent / "data" / "mnist.pkl.gz"
 SPLITS = ["train", "valid", "test"]
 ROWS, COLS = 5, 8
 PAGE_SIZE = ROWS * COLS
 
 
-def load_data():
+def load_data(path=DATA_FILE):
+    """Return train, valid and test splits as (images, labels) pairs by name."""
     # latin1 is needed because the pickle was written by Python 2
-    with gzip.open(DATA_FILE, "rb") as f:
+    with gzip.open(path, "rb") as f:
         return dict(zip(SPLITS, pickle.load(f, encoding="latin1")))
 
 
 def plot_single_image(data, label):
+    import matplotlib.pyplot as plt
+
     fig = plt.figure()
     ax = fig.gca()
     ax.axis("off")
@@ -44,6 +44,8 @@ def get_data(data, index, set='train'):
 
 class Viewer:
     def __init__(self, data, split="train", digit=None):
+        import matplotlib.pyplot as plt
+
         self.data = data
         self.split = split
         self.digit = digit
@@ -121,6 +123,8 @@ class Viewer:
 
 
 def main():
+    import matplotlib.pyplot as plt
+
     parser = argparse.ArgumentParser(description="Browse the MNIST dataset.")
     parser.add_argument("--split", choices=SPLITS, default="train")
     parser.add_argument("--digit", type=int, choices=range(10))
