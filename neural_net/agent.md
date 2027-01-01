@@ -26,7 +26,7 @@ python show_mnist.py --split test --digit 3
 
 The viewer needs a graphical session. Use left/right to page, r for a random page, digits to filter, a to clear, t to switch splits and q to quit.
 
-**Import warning.** In the current checkout, importing `simple_neural_net` executes the examples and trains both networks. An earlier version had a main guard, but it is absent at this snapshot. To make the class safe to import, put the examples starting at `nn = NeuralNetwork([2,3,3,1], ...)` under `if __name__ == "__main__":`. The data helpers are already safe to import.
+**User preference.** Keep the examples in `simple_neural_net.py` at module level. Do not add a main function or a `__main__` guard unless explicitly requested. Importing this module runs both training examples. The data helpers in `show_mnist.py` are safe to import separately.
 
 Run `python -u simple_neural_net.py` only when ready for the full sequence:
 
