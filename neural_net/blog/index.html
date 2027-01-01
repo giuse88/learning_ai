@@ -36,7 +36,7 @@
 <li><a href="#numpy">Building the matrices</a></li>
 <li><a href="#forward">The forward pass</a></li>
 <li><a href="#trace">Following one value</a></li>
-</ol></nav></aside>
+</ol><a href="costs.html">Chapter 2 · Cost functions →</a></nav></aside>
 <div class="article-body"><section id="network"><p>A neural network learns a mapping from inputs to predictions. During training, it adjusts weights and biases to reduce prediction error. Here we’ll hold those parameters fixed and follow one input through the network. That calculation is called a <b>forward pass</b>.</p>
 <figure><img alt="Two inputs connect to two hidden layers of three neurons each and one output. The highlighted weight runs from input one to hidden neuron two." src="network.svg"/><figcaption>Each arrow carries one weight. Follow the orange arrow from x₁ to the second neuron in the first hidden layer.</figcaption></figure>
 <p>Read the diagram from left to right. The numbers <b>2–3–3–1</b> count the neurons in each layer. The input layer holds two values. Each of the next three layers performs a calculation.</p></section>
@@ -159,4 +159,5 @@
 <span class="nb">print</span><span class="p">(</span><span class="n">w</span><span class="p">[</span><span class="mi">1</span><span class="p">,</span> <span class="mi">0</span><span class="p">],</span> <span class="n">b</span><span class="p">[</span><span class="mi">1</span><span class="p">,</span> <span class="mi">0</span><span class="p">])</span>
 </code></pre></figure></details>
 <p><a href="neural-net-notes.pdf">One-page notes (PDF)</a> · <a href="neural-net-notes.tex">LaTeX source</a></p></section>
+<p><a href="costs.html">Next · Chapter 2 — Why did accuracy jump at epoch 94? →</a></p>
 </div></div></article></main><script src="copy.js"></script></body></html>

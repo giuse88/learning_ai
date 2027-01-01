@@ -1,0 +1,173 @@
+---
+title: "Why did accuracy jump at epoch 94?"
+subtitle: "Neural Net Notes · Chapter 02"
+date: 2027-01-01
+date-format: "D MMMM YYYY"
+lang: en-GB
+format:
+  html:
+    theme: cosmo
+    css: costs.css
+    toc: true
+    toc-title: "In this chapter"
+    toc-depth: 2
+    embed-resources: true
+    html-math-method: mathml
+    code-copy: true
+    fig-cap-location: bottom
+---
+
+::: {.chapter}
+[← Chapter 1 · How a Neural Network Works](index.html)
+:::
+
+For most of a 100-epoch MNIST run, our network looked as though it was running out of things to learn. Validation accuracy had crept from 84.93% at epoch 50 to 85.34% at epoch 68. Then, around epoch 94, it jumped to almost 94%.
+
+![Our original quadratic-cost run. Training and validation accuracy rose together as both costs fell. The horizontal axis counts epochs.](quadratic-100.png){fig-alt="Two panels show cost roughly halving near epoch 94 and accuracy jumping from about 86 to 94 percent."}
+
+A jump of eight or nine percentage points is close to one digit’s share of MNIST. Had the network finally learned a digit it had been missing? We had saved the overall curves, so we could see **when** the change happened. Identifying **which digit** would require per-digit predictions from both sides of the jump.
+
+We could still investigate a related question. When a neuron is confidently wrong, how much of that error reaches its weights?
+
+## From one prediction to a gradient
+
+In [Chapter 1](index.html#weight) we followed a weight through a forward pass. Now we follow the error in the opposite direction. Our MNIST network has 784 inputs, 30 hidden neurons and ten sigmoid outputs. An image of a three has target $y_3=1$ and nine other targets equal to zero. The largest activation determines the predicted digit.
+
+For one output, write $z$ for its weighted sum, $a=\sigma(z)$ for its activation and $y$ for its target. The loss $\mathcal L$ measures the penalty for one image. The cost $J$ averages those losses over $N$ images.
+
+$$
+J = \frac{1}{N}\sum_{i=1}^{N}\mathcal L_i
+$$
+
+Backpropagation needs the derivative with respect to $z$. The chain rule tells us how to get there.
+
+$$
+\delta = \frac{\partial\mathcal L}{\partial z}
+= \underbrace{\frac{\partial\mathcal L}{\partial a}}_{\text{cost derivative}}
+\;\underbrace{a(1-a)}_{\text{sigmoid derivative}}
+$$
+
+For a weight receiving the previous activation $a_j^{[L-1]}$, the gradient is $\delta\,a_j^{[L-1]}$. For the bias it is simply $\delta$. A tiny output delta therefore gives both parameters a tiny correction.
+
+## Quadratic cost
+
+Quadratic cost measures how far the output vector is from the target. Squaring keeps positive and negative errors from cancelling and gives larger errors more weight. The factor of one half makes the derivative particularly simple.
+
+$$
+\mathcal L_Q=\frac12\sum_{k=0}^{9}(a_k-y_k)^2
+$$
+
+For one output we get
+
+$$
+\frac{\partial\mathcal L_Q}{\partial a}=a-y,
+\qquad
+\delta_Q=(a-y)a(1-a).
+$$
+
+This gives us a straightforward baseline and a useful loss for squared-error regression. With a sigmoid classifier it has a weakness. Near zero or one, the sigmoid is almost flat. Even a large error can give a small update.
+
+Suppose a three produces $a_3=0.001$. The error is $-0.999$, but the output delta is only $-0.000998001$. Gradient descent moves in the right direction, slowly.
+
+## Binary cross-entropy
+
+Cross-entropy penalises assigning a low probability to the correct outcome. We use ten binary terms because our output neurons use independent sigmoids. Their scores need not sum to one. A softmax classifier would use a different formulation.
+
+$$
+\mathcal L_{CE}=-\sum_{k=0}^{9}
+\big[y_k\log a_k+(1-y_k)\log(1-a_k)\big]
+$$
+
+For $0<a<1$, differentiating one term gives
+
+$$
+\frac{\partial\mathcal L_{CE}}{\partial a}
+= -\frac{y}{a}+\frac{1-y}{1-a}
+=\frac{a-y}{a(1-a)}.
+$$
+
+The denominator cancels the sigmoid derivative in the chain rule.
+
+$$
+\delta_{CE}=\frac{a-y}{a(1-a)}\,a(1-a)=a-y
+$$
+
+For the same three, the delta is now $-0.999$. With the same incoming activation, that weight receives a gradient about **1,001 times as large**. This ratio describes one update, not the speed of an entire training run.
+
+| Activation for the true digit | Quadratic delta | Cross-entropy delta |
+|---:|---:|---:|
+| 0.001 | −0.000998 | −0.999 |
+| 0.100 | −0.081 | −0.900 |
+| 0.500 | −0.125 | −0.500 |
+| 0.990 | −0.000099 | −0.010 |
+
+This cancellation removes one source of weak gradients at the output. A saturated hidden sigmoid can still slow learning.
+
+## Where the derivatives live in Python
+
+We gave both cost classes the same two methods. The network calls `cost(a, y)` to measure loss and `derivative(a, y)` to start backpropagation. The activation supplies its own derivative. Here is the output-layer calculation from `simple_neural_net.py`.
+
+```python
+error = self.cost_function.derivative(A[L], y)
+if not np.all(np.isfinite(error)):
+    raise FloatingPointError("Non-finite loss derivative at the output activation")
+delta[L] = error * self.activation.derivative(Z[L])
+
+dW[L] = delta[L] @ A[L-1].T
+db[L] = delta[L]
+```
+
+This separation lets us change the cost without rewriting the training loop. We checked both costs against numerical gradients by perturbing each weight and bias in a small network.
+
+::: {.callout-note}
+## What happens at exactly zero or one?
+
+Floating-point arithmetic can round a sigmoid to either endpoint. Our implementation skips terms with zero coefficients so a correct, saturated prediction contributes zero loss. For a fully wrong prediction the cross-entropy loss is infinite. The code evaluates the two derivatives separately, so it stops on a non-finite derivative before updating the weights. The simplified formula above has a finite limit, but the general implementation does not perform that cancellation automatically.
+:::
+
+## Ten epochs with the same starting weights
+
+We ran a fresh comparison on the same 50,000 training images. For each model we reset NumPy’s seed to 42 before drawing the weights. Both used standard normal weights, zero biases, the same shuffle order, a learning rate of 1.0 and mini-batches of 100. Each model made 500 updates per epoch, or 5,000 in total.
+
+We measured training and validation metrics after the last update of each epoch. Only training images contributed gradients. The validation and test splits each contained 10,000 other images. We used the test split once per model, after training.
+
+```python
+# With the classes and data splits already loaded
+for cost in (QuadraticCost, CrossEntropyCost):
+    np.random.seed(42)
+    net = NeuralNetwork([784, 30, 10], activation=Sigmoid,
+                        cost_function=cost)
+    history = net.fit(train, epochs=10, training_rate=1.0,
+                      batch_size=100, validation=validation)
+    print_test_report(net, test)
+```
+
+![Cross-entropy reached 86.65% validation accuracy after one epoch. Quadratic cost reached 81.16% after ten. The second panel shows the percentage of each digit recognised on the test set.](comparison.svg){fig-alt="Cross-entropy leads throughout ten epochs. On test images of nines, recall is 91.77 percent with cross-entropy and 3.27 percent with quadratic cost."}
+
+| Epoch 10 | Quadratic | Cross-entropy |
+|:---|---:|---:|
+| Training cost | 0.14055 | 0.39458 |
+| Validation cost | 0.13405 | 0.42416 |
+| Training accuracy | 80.47% | 94.20% |
+| Validation accuracy | 81.16% | 93.70% |
+| **Test accuracy** | **80.52%** | **93.32%** |
+| Test macro precision | 79.62% | 93.27% |
+| Test macro recall | 80.38% | 93.24% |
+
+The smaller quadratic cost can be misleading. Each loss assigns a different numerical penalty to the same prediction. Track cost **within** a run and use a common metric such as accuracy **across** runs. Here cross-entropy classified **1,280 more test images correctly**, a difference of 12.80 percentage points.
+
+## The missing nines
+
+The quadratic model predicted “9” only 49 times. It was right 33 times, giving it a precision of $33/49=67.35\%$. But there were 1,009 actual nines. Its recall was only $33/1009=3.27\%$.
+
+| Test images labelled 9 | Quadratic | Cross-entropy |
+|:---|---:|---:|
+| Recognised | 33 | 926 |
+| Missed | 976 | 83 |
+| Recall | 3.27% | 91.77% |
+
+Of the 1,280 extra correct predictions, **893 came from nines alone**. That is almost 70% of the improvement. The aggregate accuracy had concealed how unevenly the quadratic model was learning.
+
+This comparison covers one seed and one learning rate. It shows that a single digit can account for a large change in accuracy. The original 100-epoch plot comes from a separate run. To explain its jump, the next experiment would track validation recall for each digit together with the activations of its output neuron on examples of that digit. A rise in recall would identify the digit. Activations close to zero before the rise would help test the saturation hypothesis.
+
+[← Return to Chapter 1](index.html) · [Epoch metrics (CSV)](epochs.csv) · [Test results by digit (CSV)](digits.csv)

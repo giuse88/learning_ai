@@ -1,0 +1,14 @@
+:root{--bs-link-color:#11645d;--bs-link-hover-color:#923717}
+body{color:#1e3040;background:#f8fafc}
+main{font:1.12rem/1.63 Georgia,serif}
+h1.title{font:normal clamp(2.2rem,5vw,3.5rem)/1.08 Georgia,serif;letter-spacing:-.035em}
+h2,h3{font-family:system-ui,sans-serif;color:#11645d;letter-spacing:-.025em}
+h2{font-size:1.55rem}
+h3{font-size:1.2rem}
+.subtitle,figure,table,nav,.chapter,.quarto-title-meta{font-family:system-ui,sans-serif}
+table{font-size:.94rem;font-variant-numeric:tabular-nums}
+.chapter{font-size:.86rem;display:flex;align-items:center;justify-content:space-between;border-block:1px solid #bdd4d1;padding:.8em 0;margin-bottom:2em;color:#11645d}
+.chapter p{margin:0}
+figure img{background:white;border:1px solid #dce6e7;border-radius:6px}
+.math.display{display:block;overflow-x:auto;padding:.35rem 0}
+#TOC a.active{color:#11645d!important;border-color:#11645d!important}
