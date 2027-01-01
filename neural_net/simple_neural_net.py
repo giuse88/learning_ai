@@ -367,7 +367,7 @@ print(b1, nn.predict(np.array([[0],[1]]), verbose=False))
 data = load_data()
 train, validation, test = data["train"], data["valid"], data["test"]
 
-EPOCH = 100
+EPOCH = 10
 NET = [784, 30, 10]
 
 net = NeuralNetwork(NET, activation=Sigmoid, cost_function=QuadraticCost)
